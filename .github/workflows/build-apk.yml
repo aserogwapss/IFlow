@@ -19,10 +19,12 @@ jobs:
           java-version: 17
       - name: Install dependencies & generate Android project
         run: |
-          mkdir -p www && cp index.html www/
+          if [ ! -d www ] && [ -f index.html ]; then mkdir -p www && cp index.html www/; fi
           npm install
+          npm install --save-dev @capacitor/assets
           npx cap add android
           npx cap sync android
+          if [ -f assets/icon.png ]; then npx capacitor-assets generate --android --iconBackgroundColor '#1e255e'; fi
       - name: Build Debug APK
         run: |
           cd android
