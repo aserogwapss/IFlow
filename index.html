@@ -63,6 +63,7 @@
 
         <!-- Currency Selector -->
         <select id="currency-select" aria-label="Currency" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-2xs focus:border-indigo-500 focus:outline-none sm:text-sm">
+          <option value="₱">₱ (PHP)</option>
           <option value="NT$">NT$ (TWD)</option>
           <option value="$">$ (USD)</option>
           <option value="€">€ (EUR)</option>
@@ -495,7 +496,7 @@
         const pastDay = Math.max(1, today.getDate() - 4);
 
         return {
-          currency: 'NT$',
+          currency: '₱',
           selectedMonth: currentMonth,
           activeTab: 'all',
           chartMode: 'trend',
