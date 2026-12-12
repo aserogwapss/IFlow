@@ -635,6 +635,15 @@
           <i data-lucide="upload" class="h-4 w-4 text-emerald-600"></i>
           <input id="import-backup-input" type="file" accept=".json,application/json" class="hidden" />
         </label>
+        <button id="copy-backup-btn" type="button" class="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+          <span>Copy Backup Text (APK Safe)</span>
+          <i data-lucide="copy" class="h-4 w-4 text-indigo-500"></i>
+        </button>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <label for="restore-backup-textarea" class="mb-1.5 block text-xs font-semibold text-slate-700">Paste Backup Text to Restore</label>
+          <textarea id="restore-backup-textarea" rows="2" placeholder="Paste copied backup text here..." class="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"></textarea>
+          <button id="restore-text-btn" type="button" class="mt-2 w-full rounded-lg bg-emerald-600 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700">Restore from Text</button>
+        </div>
         <button id="manage-categories-from-data-btn" type="button" class="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50">
           <span>Edit Categories</span>
           <i data-lucide="tags" class="h-4 w-4 text-indigo-500"></i>
@@ -2271,6 +2280,54 @@
 
       document.getElementById('reset-demo-btn').addEventListener('click', openDataModal);
       document.getElementById('close-data-modal-btn').addEventListener('click', closeDataModal);
+      document.getElementById('copy-backup-btn').addEventListener('click', async () => {
+        const text = JSON.stringify(state);
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (err) {
+          copied = false;
+        }
+        if (!copied) {
+          const ta = document.getElementById('restore-backup-textarea');
+          ta.value = text;
+          ta.focus();
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (err) {
+            copied = false;
+          }
+        }
+        showToast(copied ? 'Backup text copied to clipboard' : 'Backup text placed in box—copy it manually');
+      });
+
+      document.getElementById('restore-text-btn').addEventListener('click', () => {
+        const ta = document.getElementById('restore-backup-textarea');
+        const raw = ta.value.trim();
+        if (!raw) {
+          showToast('Paste backup text first');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.entries) && Array.isArray(parsed.cards)) {
+            state = parsed;
+            ta.value = '';
+            closeDataModal();
+            showToast('Backup restored from text');
+            renderAll();
+          } else {
+            showToast('Invalid backup text');
+          }
+        } catch (err) {
+          showToast('Could not parse backup text');
+        }
+      });
+
       document.getElementById('export-backup-btn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
