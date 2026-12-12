@@ -1,0 +1,8 @@
+{
+  "appId": "com.iflow.tracker",
+  "appName": "IFlow",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
