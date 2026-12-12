@@ -19,6 +19,7 @@ jobs:
           java-version: 17
       - name: Install dependencies & generate Android project
         run: |
+          mkdir -p www && cp index.html www/
           npm install
           npx cap add android
           npx cap sync android
